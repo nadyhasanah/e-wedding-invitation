@@ -87,8 +87,8 @@
           imgEl.src = resolvedUrl;
         },
         function () {
-          var labels = ["Foto+1+(Peek-a-Boo)", "Foto+2+(Arch+Frame)", "Foto+3+(Editorial+Card)"];
-          imgEl.src = "https://placehold.co/600x800/1e6fb8/FAF7F2?text=" + (labels[index] || "Foto");
+          var labels = ["Foto+1+(Editorial+Cover)", "Foto+2+(Arch+Monochrome)", "Foto+3+(Editorial+Noir)"];
+          imgEl.src = "https://placehold.co/600x800/1F1F1F/FAF7F2?text=" + (labels[index] || "Foto");
         }
       );
     };
@@ -353,8 +353,23 @@
       border-bottom-right-radius: 1.5rem;
     }
 
-    .editorial-photo-card img {
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    /* Tipe Foto Hitam Putih / Grayscale Editorial */
+    .photo-tone-noir {
+      filter: grayscale(100%) contrast(1.15) brightness(1.01);
+    }
+    .photo-tone-silver {
+      filter: grayscale(100%) contrast(0.94) brightness(1.08);
+    }
+    .photo-tone-warm {
+      filter: grayscale(92%) sepia(14%) contrast(1.05) brightness(1.02);
+    }
+    .photo-tone-color {
+      filter: grayscale(0%) contrast(1.02) brightness(1);
+    }
+
+    .editorial-photo-card img,
+    #lightbox-preview-img {
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
     }
 
     .editorial-photo-card:hover img {
@@ -452,8 +467,8 @@
         <span class="h-px w-14 bg-gradient-to-l from-transparent to-[#D4AF37]/70"></span>
       </div>
 
-      <!-- Judul Pembuka Pengganti Inisial N & I (Dapat diklik 3x untuk akses Admin Pengantin) -->
-      <p onclick="handleMonogramTap()" title="Ketuk 3x untuk Panel Admin Pengantin" class="font-serif uppercase text-sm sm:text-base tracking-[0.28em] text-[#2C2C2C] mb-3 cursor-pointer select-none">
+      <!-- Judul Pembuka (Dapat diklik 3x untuk akses rahasia Admin Pengantin) -->
+      <p onclick="handleMonogramTap()" class="font-serif uppercase text-sm sm:text-base tracking-[0.28em] text-[#2C2C2C] mb-3 select-none">
         THE WEDDING OF
       </p>
 
@@ -507,9 +522,10 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- TOMBOL IKON GEMBOK ADMIN PENGANTIN (POJOK KANAN ATAS)                 -->
+  <!-- TOMBOL IKON GEMBOK ADMIN PENGANTIN (TERSEMBUNYI UNTUK TAMU)           -->
+  <!-- Hanya muncul jika dibuka via URL ?admin=1 atau ketuk 3x judul cover   -->
   <!-- ===================================================================== -->
-  <button type="button" onclick="requestAdminAccess()" title="Panel Admin Pengantin (Dilindungi PIN)" class="fixed top-4 right-4 z-50 px-3.5 py-2.5 rounded-full bg-[#2C2C2C]/90 hover:bg-[#3A3A3A] text-gold-300 border border-[#D4AF37]/45 shadow-luxury text-xs font-medium font-lora flex items-center gap-2 transition cursor-pointer">
+  <button id="admin-floating-btn" type="button" onclick="requestAdminAccess()" title="Panel Admin Pengantin (Dilindungi PIN)" class="hidden fixed top-4 right-4 z-50 px-3.5 py-2.5 rounded-full bg-[#2C2C2C]/90 hover:bg-[#3A3A3A] text-gold-300 border border-[#D4AF37]/45 shadow-luxury text-xs font-medium font-lora items-center gap-2 transition cursor-pointer">
     <svg class="w-4 h-4 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
     </svg>
@@ -558,12 +574,9 @@
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-3 justify-center font-lora">
-        <button type="button" onclick="returnToGate()" class="px-5 py-3 rounded-xl bg-[#2C2C2C] hover:bg-[#3A3A3A] text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+      <div class="flex justify-center font-lora">
+        <button type="button" onclick="returnToGate()" class="px-6 py-3 rounded-xl bg-[#2C2C2C] hover:bg-[#3A3A3A] text-white text-xs sm:text-sm font-medium transition cursor-pointer">
           Masukkan Kode Tamu Lain
-        </button>
-        <button type="button" onclick="requestAdminAccess()" class="px-5 py-3 rounded-xl bg-cream-50 hover:bg-cream-100 text-[#2C2C2C] border border-[#D4AF37]/45 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Akses Pengantin
         </button>
       </div>
     </div>
@@ -660,12 +673,12 @@
           <span class="h-px w-20 bg-gradient-to-l from-transparent via-[#D4AF37]/60 to-[#D4AF37]"></span>
         </div>
 
-        <!-- Bingkai Poster Editorial Pembuka (Menggunakan foto-1.jpg Pose Mengintip Kiri & Kanan) -->
+        <!-- Bingkai Poster Editorial Monokrom Pembuka (Menggunakan foto-1.jpg) -->
         <div style="--stagger-delay: 520ms;" class="cover-stagger max-w-sm mx-auto mb-7">
-          <div onclick="openPhotoLightbox(0)" class="editorial-photo-card relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#D4AF37]/50 shadow-luxury bg-[#1e6fb8] cursor-pointer group">
-            <img id="editorial-photo-0" src="./foto-1.jpg" alt="Potret Editorial Pembuka" data-photo-index="0" onerror="handleEditorialPhotoError(this, 0)" class="w-full h-full object-cover object-center">
-            <!-- Overlay Tipografi Editorial di Ruang Biru Tengah Atas -->
-            <div class="absolute inset-x-0 top-0 pt-5 pb-10 px-4 bg-gradient-to-b from-black/30 via-black/10 to-transparent pointer-events-none text-center">
+          <div onclick="openPhotoLightbox(0)" class="editorial-photo-card relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#D4AF37]/50 shadow-luxury bg-[#1F1F1F] cursor-pointer group">
+            <img id="editorial-photo-0" src="./foto-1.jpg" alt="Potret Editorial Pembuka" data-photo-index="0" onerror="handleEditorialPhotoError(this, 0)" class="w-full h-full object-cover object-center photo-tone-noir">
+            <!-- Overlay Tipografi Editorial di Tengah Atas -->
+            <div class="absolute inset-x-0 top-0 pt-5 pb-10 px-4 bg-gradient-to-b from-black/45 via-black/15 to-transparent pointer-events-none text-center">
               <span class="block font-serif text-[10px] uppercase tracking-[0.35em] text-gold-300 font-semibold mb-0.5">Save The Date</span>
               <p class="font-script text-3xl sm:text-4xl text-white drop-shadow">
                 <span data-bride-short="">Nadya</span> &amp; <span data-groom-short="">Iqbal</span>
@@ -816,15 +829,31 @@
     </section>
 
     <!-- ------------------------------------------------------------------- -->
-    <!-- SECTION 4B: GALERI MOMEN EDITORIAL (OUR MOMENTS - ARCH & POLAROID)  -->
+    <!-- SECTION 4B: GALERI MOMEN EDITORIAL HITAM PUTIH / GRAYSCALE          -->
     <!-- ------------------------------------------------------------------- -->
     <section class="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto border-t border-[#D4AF37]/25">
-      <div class="text-center mb-12">
+      <div class="text-center mb-10">
         <p style="--reveal-delay: 0ms;" class="reveal-on-scroll reveal-fade-up font-serif italic text-sm tracking-[0.22em] text-gold-700 mb-2">Our Moments</p>
         <h2 style="--reveal-delay: 110ms;" class="reveal-on-scroll reveal-fade-up font-serif text-3xl sm:text-5xl font-semibold text-[#2C2C2C] mb-3">Potret Kisah Kami</h2>
-        <p style="--reveal-delay: 190ms;" class="reveal-on-scroll reveal-fade-up font-lora text-xs sm:text-sm text-[#2C2C2C]/80 max-w-xl mx-auto">
-          Ketuk foto untuk melihat dalam tampilan penuh. Setiap langkah sederhana menjadi bermakna ketika dijalani bersama.
+        <p style="--reveal-delay: 190ms;" class="reveal-on-scroll reveal-fade-up font-lora text-xs sm:text-sm text-[#2C2C2C]/80 max-w-xl mx-auto mb-6">
+          Ketuk foto untuk melihat dalam tampilan penuh. Pilih referensi nuansa <strong>Hitam Putih / Grayscale</strong> di bawah ini untuk menyesuaikan karakter foto:
         </p>
+
+        <!-- Pemilih Referensi Tone Hitam Putih / Grayscale -->
+        <div style="--reveal-delay: 240ms;" class="reveal-on-scroll reveal-fade-up inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl sm:rounded-full bg-[#FAF7F2] border border-[#D4AF37]/40 shadow-xs font-lora text-xs">
+          <button type="button" data-tone-btn="noir" onclick="setPhotoMonochromeTone('noir')" class="px-3.5 py-1.5 rounded-full bg-[#2C2C2C] text-gold-300 font-medium shadow-xs transition cursor-pointer">
+            Editorial Noir (B&amp;W)
+          </button>
+          <button type="button" data-tone-btn="silver" onclick="setPhotoMonochromeTone('silver')" class="px-3.5 py-1.5 rounded-full text-[#2C2C2C]/80 hover:bg-white transition cursor-pointer">
+            Silver Soft (Grayscale)
+          </button>
+          <button type="button" data-tone-btn="warm" onclick="setPhotoMonochromeTone('warm')" class="px-3.5 py-1.5 rounded-full text-[#2C2C2C]/80 hover:bg-white transition cursor-pointer">
+            Warm Monochrome
+          </button>
+          <button type="button" data-tone-btn="color" onclick="setPhotoMonochromeTone('color')" class="px-3.5 py-1.5 rounded-full text-[#2C2C2C]/80 hover:bg-white transition cursor-pointer">
+            Warna Asli
+          </button>
+        </div>
       </div>
 
       <!-- Asymmetric Editorial Grid -->
@@ -832,9 +861,9 @@
         <!-- Kartu Kiri: Bingkai Kubah Klasik (Luxury Arch Frame) menggunakan foto-2.jpg -->
         <div style="--reveal-delay: 180ms;" class="reveal-on-scroll reveal-fade-left md:col-span-6">
           <div class="bg-white p-3.5 sm:p-4 luxury-arch-frame shadow-luxury border border-[#D4AF37]/45">
-            <div onclick="openPhotoLightbox(1)" class="editorial-photo-card relative aspect-[3/4] luxury-arch-frame overflow-hidden bg-[#1e6fb8] cursor-pointer group">
-              <img id="editorial-photo-1" src="./foto-2.jpg" alt="Potret Kebersamaan Mempelai 1" data-photo-index="1" onerror="handleEditorialPhotoError(this, 1)" class="w-full h-full object-cover object-bottom">
-              <!-- Sentuhan Tipografi Halus di Ruang Biru Atas -->
+            <div onclick="openPhotoLightbox(1)" class="editorial-photo-card relative aspect-[3/4] luxury-arch-frame overflow-hidden bg-[#1F1F1F] cursor-pointer group">
+              <img id="editorial-photo-1" src="./foto-2.jpg" alt="Potret Kebersamaan Mempelai 1" data-photo-index="1" onerror="handleEditorialPhotoError(this, 1)" class="w-full h-full object-cover object-bottom photo-tone-noir">
+              <!-- Sentuhan Tipografi Halus di Ruang Atas -->
               <div class="absolute inset-x-0 top-10 text-center pointer-events-none px-4">
                 <p class="font-serif italic text-lg sm:text-xl text-white/95 drop-shadow">“Awal dari Selamanya”</p>
                 <span class="block w-8 h-px bg-gold-300/85 mx-auto mt-1.5"></span>
@@ -853,9 +882,9 @@
         <!-- Kartu Kanan: Bingkai Polaroid Emas Editorial (Diposisikan Asimetris ke Bawah) menggunakan foto-3.jpg -->
         <div style="--reveal-delay: 320ms;" class="reveal-on-scroll reveal-fade-right md:col-span-6 md:mt-14">
           <div class="bg-white p-3.5 sm:p-4 rounded-3xl shadow-luxury luxury-frame">
-            <div onclick="openPhotoLightbox(2)" class="editorial-photo-card relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#1e6fb8] cursor-pointer group">
-              <img id="editorial-photo-2" src="./foto-3.jpg" alt="Potret Kebersamaan Mempelai 2" data-photo-index="2" onerror="handleEditorialPhotoError(this, 2)" class="w-full h-full object-cover object-bottom">
-              <!-- Sentuhan Tipografi Halus di Ruang Biru Atas -->
+            <div onclick="openPhotoLightbox(2)" class="editorial-photo-card relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#1F1F1F] cursor-pointer group">
+              <img id="editorial-photo-2" src="./foto-3.jpg" alt="Potret Kebersamaan Mempelai 2" data-photo-index="2" onerror="handleEditorialPhotoError(this, 2)" class="w-full h-full object-cover object-bottom photo-tone-noir">
+              <!-- Sentuhan Tipografi Halus di Ruang Atas -->
               <div class="absolute inset-x-0 top-8 text-center pointer-events-none px-5">
                 <span class="font-lora text-[9px] uppercase tracking-[0.3em] text-gold-300 font-medium block mb-1">30 Januari 2027</span>
                 <p class="font-serif italic text-lg sm:text-xl text-white/95 drop-shadow">“Menuju Ibadah Terpanjang”</p>
@@ -886,9 +915,21 @@
 
         <div class="max-w-xl mx-auto mb-10">
           <div style="--reveal-delay: 220ms;" class="reveal-on-scroll reveal-zoom-soft bg-white rounded-3xl p-8 sm:p-11 shadow-luxury luxury-frame text-center">
-            <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-[#FAF7F2] border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+            <!-- Lambang Pernikahan Sakinah, Mawaddah, Warahmah -->
+            <div title="Sakinah, Mawaddah, Warahmah" class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#FAF7F2] border border-[#D4AF37]/45 flex items-center justify-center text-[#D4AF37] shadow-inner">
+              <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Lengkungan Kubah Naungan (Sakinah / Ketenteraman) -->
+                <path d="M9 23C9 13.5 15.8 6.5 24 5.5C32.2 6.5 39 13.5 39 23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                <!-- Hati Kasih Sayang di Puncak (Mawaddah) -->
+                <path d="M24 17.2C24 17.2 19.2 13.8 19.2 10.9C19.2 9.2 20.5 8 22.1 8C23 8 23.7 8.5 24 9.1C24.3 8.5 25 8 25.9 8C27.5 8 28.8 9.2 28.8 10.9C28.8 13.8 24 17.2 24 17.2Z" fill="#D4AF37" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
+                <!-- Dua Cincin Pernikahan Bertaut Harmonis -->
+                <circle cx="20.2" cy="25.5" r="6.2" stroke="currentColor" stroke-width="1.7"></circle>
+                <circle cx="27.8" cy="25.5" r="6.2" stroke="#C5A059" stroke-width="1.7"></circle>
+                <!-- Ranting Daun Zaitun Simetris di Bawah (Warahmah / Kedamaian) -->
+                <path d="M11 33.5C15 38.5 19.8 40.8 24 41.2C28.2 40.8 33 38.5 37 33.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                <path d="M15.5 36.8C13.5 35.8 12.6 34.2 13.2 32.8C14.8 33.2 15.8 34.8 15.5 36.8Z" fill="currentColor" fill-opacity="0.35"></path>
+                <path d="M32.5 36.8C34.5 35.8 35.4 34.2 34.8 32.8C33.2 33.2 32.2 34.8 32.5 36.8Z" fill="currentColor" fill-opacity="0.35"></path>
+                <circle cx="24" cy="41.2" r="1.4" fill="currentColor"></circle>
               </svg>
             </div>
             <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-[#2C2C2C] mb-2">Resepsi Pernikahan</h3>
@@ -1037,8 +1078,8 @@
       <button type="button" onclick="closePhotoLightbox()" title="Tutup Pratinjau" class="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-[#2C2C2C] text-gold-300 border border-[#D4AF37]/50 shadow-lg flex items-center justify-center text-lg font-bold cursor-pointer">
         ×
       </button>
-      <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#1e6fb8]">
-        <img id="lightbox-preview-img" src="./foto-1.jpg" alt="Pratinjau Foto Mempelai" class="w-full h-full object-cover">
+      <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#1F1F1F]">
+        <img id="lightbox-preview-img" src="./foto-1.jpg" alt="Pratinjau Foto Mempelai" class="w-full h-full object-cover photo-tone-noir">
       </div>
       <div class="pt-3 pb-1 px-2 flex items-center justify-between gap-2">
         <p id="lightbox-caption" class="font-serif italic text-base text-[#2C2C2C]">Potret Mempelai</p>
@@ -1086,16 +1127,21 @@
   <div id="demo-modal" class="fixed inset-0 z-50 bg-[#2C2C2C]/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#D4AF37]/45 overflow-hidden animate-fade-up max-h-[90vh] flex flex-col">
       <!-- Header Modal -->
-      <div class="px-6 py-4 bg-[#FAF7F2] border-b border-[#D4AF37]/30 flex items-center justify-between">
+      <div class="px-6 py-4 bg-[#FAF7F2] border-b border-[#D4AF37]/30 flex items-center justify-between gap-2">
         <div>
           <span class="font-lora text-[10px] font-medium uppercase tracking-widest text-gold-700">Control Center Mempelai</span>
           <h3 class="font-serif text-2xl font-semibold text-[#2C2C2C]">Panel Pengantin &amp; Keamanan Link</h3>
         </div>
-        <button type="button" onclick="closeDemoPanel()" class="w-9 h-9 rounded-full bg-white hover:bg-cream-100 flex items-center justify-center text-[#2C2C2C] cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyAdminUrl()" title="Salin Tautan Khusus Admin Pengantin" class="px-3 py-1.5 rounded-full bg-white hover:bg-cream-100 border border-[#D4AF37]/45 font-lora text-[11px] font-medium text-gold-700 transition cursor-pointer">
+            Salin Link Admin
+          </button>
+          <button type="button" onclick="closeDemoPanel()" class="w-9 h-9 rounded-full bg-white hover:bg-cream-100 flex items-center justify-center text-[#2C2C2C] cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Navigasi 5 Tab Panel Pengantin -->
@@ -1301,6 +1347,10 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
               <p class="text-[11px] text-[#2C2C2C]/80 leading-relaxed">
                 Pilih ke-3 foto studio Anda di bawah ini untuk otomatis dikompres &amp; dikonversi menjadi format JPEG standar web ringan (<strong class="font-medium text-[#2C2C2C]">&lt; 300 KB</strong>), lalu unduh dan unggah ke GitHub:
               </p>
+              <label class="flex items-center gap-2 text-[11px] text-[#2C2C2C] font-medium cursor-pointer">
+                <input type="checkbox" id="chk-grayscale-export" checked="" class="accent-[#C5A059] w-3.5 h-3.5">
+                <span>Simpan file unduhan dalam nuansa Hitam Putih (Grayscale) permanen</span>
+              </label>
               <div class="grid grid-cols-3 gap-2">
                 <label class="p-2 rounded-xl bg-white border border-[#D4AF37]/35 text-center text-[11px] font-medium text-[#2C2C2C] hover:bg-cream-50 cursor-pointer">
                   <span>1. Pilih Foto 1</span>
@@ -1884,8 +1934,22 @@ function getOrCreateSheet(ss, name, headers) {
         `${guest.name} (${guest.token}) • Device: ${currentDeviceId}`;
     }
 
+    function revealAdminButtonIfAuthorized() {
+      const adminBtn = document.getElementById("admin-floating-btn");
+      if (!adminBtn) return;
+      adminBtn.classList.remove("hidden");
+      adminBtn.classList.add("flex");
+    }
+
     function checkUrlTokenOnLoad(autoBlockIfClaimed = true) {
       const params = new URLSearchParams(window.location.search);
+
+      // Tampilkan tombol Admin Pengantin HANYA jika URL memiliki parameter ?admin=1
+      if (params.get("admin") === "1") {
+        isAdminAuthenticated = true;
+        revealAdminButtonIfAuthorized();
+      }
+
       const urlToken = params.get("token");
       if (!urlToken) return;
 
@@ -1940,10 +2004,19 @@ function getOrCreateSheet(ss, name, headers) {
       }, 800);
     };
 
+    // Pintasan keyboard rahasia (Ctrl + Shift + A) untuk membuka akses admin di laptop/PC
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+        e.preventDefault();
+        requestAdminAccess();
+      }
+    });
+
     window.requestAdminAccess = function () {
       const params = new URLSearchParams(window.location.search);
       if (isAdminAuthenticated || params.get("admin") === "1") {
         isAdminAuthenticated = true;
+        revealAdminButtonIfAuthorized();
         openDemoPanel();
         return;
       }
@@ -1960,6 +2033,7 @@ function getOrCreateSheet(ss, name, headers) {
       const enteredPin = document.getElementById("admin-master-pin-input").value.trim();
       if (enteredPin === ADMIN_MASTER_PIN) {
         isAdminAuthenticated = true;
+        revealAdminButtonIfAuthorized();
         closeAdminAuthModal();
         openDemoPanel();
         showToast("Berhasil masuk ke Panel Admin Pengantin.", "success");
@@ -1967,6 +2041,12 @@ function getOrCreateSheet(ss, name, headers) {
         showToast("PIN Master Pengantin salah.", "error");
       }
     });
+
+    window.copyAdminUrl = function () {
+      const baseUrl = window.location.href.split("?")[0].split("#")[0];
+      const adminUrl = `${baseUrl}?admin=1`;
+      copyTextToClipboard(adminUrl, "Tautan khusus Admin Pengantin (?admin=1) berhasil disalin!");
+    };
 
     window.switchPanelTab = function (tabName) {
       ["guests", "rsvp", "gsheet", "security", "couple"].forEach((t) => {
@@ -2037,6 +2117,12 @@ function getOrCreateSheet(ss, name, headers) {
       }
 
       const docClone = document.documentElement.cloneNode(true);
+      // Pastikan tombol Admin Pengantin selalu dalam kondisi hidden pada file index.html yang diunduh
+      const clonedAdminBtn = docClone.querySelector("#admin-floating-btn");
+      if (clonedAdminBtn) {
+        clonedAdminBtn.classList.add("hidden");
+        clonedAdminBtn.classList.remove("flex");
+      }
       docClone.querySelector("#gate-screen")?.classList.remove("hidden");
       docClone.querySelector("#blocked-screen")?.classList.add("hidden");
       docClone.querySelector("#invitation-screen")?.classList.add("hidden");
@@ -2705,12 +2791,62 @@ function getOrCreateSheet(ss, name, headers) {
     });
 
     // =========================================================================
-    // 8. GALERI EDITORIAL, LIGHTBOX & DADU FOTO 3D INTERAKTIF (THREE.JS)
+    // 8. GALERI EDITORIAL HITAM PUTIH, LIGHTBOX & DADU FOTO 3D (THREE.JS)
     // =========================================================================
     const COUPLE_PHOTO_FILES = ["foto-1.jpg", "foto-2.jpg", "foto-3.jpg"];
-    let isPopupDismissedByUser = false;
     let currentLightboxIndex = 0;
     const compressedCouplePhotos = [null, null, null];
+    const loadedSourceImages = [null, null, null];
+
+    const MONOCHROME_PRESETS = {
+      noir: {
+        label: "Editorial Noir (B&W)",
+        className: "photo-tone-noir",
+        canvasFilter: "grayscale(100%) contrast(1.15) brightness(1.01)"
+      },
+      silver: {
+        label: "Silver Soft (Grayscale)",
+        className: "photo-tone-silver",
+        canvasFilter: "grayscale(100%) contrast(0.94) brightness(1.08)"
+      },
+      warm: {
+        label: "Warm Monochrome",
+        className: "photo-tone-warm",
+        canvasFilter: "grayscale(92%) sepia(14%) contrast(1.05) brightness(1.02)"
+      },
+      color: {
+        label: "Warna Asli",
+        className: "photo-tone-color",
+        canvasFilter: "none"
+      }
+    };
+    let activePhotoTone = "noir";
+
+    window.setPhotoMonochromeTone = function (toneKey) {
+      const preset = MONOCHROME_PRESETS[toneKey] || MONOCHROME_PRESETS.noir;
+      activePhotoTone = toneKey;
+
+      const allClasses = Object.values(MONOCHROME_PRESETS).map((p) => p.className);
+      ["editorial-photo-0", "editorial-photo-1", "editorial-photo-2", "lightbox-preview-img"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        allClasses.forEach((cls) => el.classList.remove(cls));
+        el.classList.add(preset.className);
+      });
+
+      document.querySelectorAll("[data-tone-btn]").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-tone-btn") === toneKey;
+        btn.className = isSelected
+          ? "px-3.5 py-1.5 rounded-full bg-[#2C2C2C] text-gold-300 font-medium shadow-xs transition cursor-pointer"
+          : "px-3.5 py-1.5 rounded-full text-[#2C2C2C]/80 hover:bg-white transition cursor-pointer";
+      });
+
+      loadedSourceImages.forEach((img, idx) => {
+        if (img) applyPhotoToDiceFaces(idx, img);
+      });
+
+      showToast(`Nuansa foto diubah ke: ${preset.label}`, "info");
+    };
 
     const loadResilientCoupleImage = window.loadResilientCoupleImage;
 
@@ -2773,6 +2909,12 @@ function getOrCreateSheet(ss, name, headers) {
           canvas.width = targetW;
           canvas.height = targetH;
           const ctx = canvas.getContext("2d");
+
+          const exportGrayscale = document.getElementById("chk-grayscale-export")?.checked;
+          if (exportGrayscale && ctx.filter !== undefined) {
+            const preset = MONOCHROME_PRESETS[activePhotoTone] || MONOCHROME_PRESETS.noir;
+            ctx.filter = preset.canvasFilter !== "none" ? preset.canvasFilter : MONOCHROME_PRESETS.noir.canvasFilter;
+          }
           ctx.drawImage(img, 0, 0, targetW, targetH);
 
           const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.84);
@@ -2788,7 +2930,10 @@ function getOrCreateSheet(ss, name, headers) {
           }
 
           const diceProbe = new Image();
-          diceProbe.onload = () => applyPhotoToDiceFaces(index, diceProbe);
+          diceProbe.onload = () => {
+            loadedSourceImages[index] = diceProbe;
+            applyPhotoToDiceFaces(index, diceProbe);
+          };
           diceProbe.src = compressedDataUrl;
 
           showToast(`Foto ${index + 1} berhasil dikompres & diperbarui pada pratinjau!`, "success");
@@ -2815,8 +2960,8 @@ function getOrCreateSheet(ss, name, headers) {
       const ctx = canvas.getContext("2d");
 
       const grad = ctx.createLinearGradient(0, 0, 512, 512);
-      grad.addColorStop(0, "#195A96");
-      grad.addColorStop(1, "#267BC7");
+      grad.addColorStop(0, "#1C1C1C");
+      grad.addColorStop(1, "#383838");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 512, 512);
 
@@ -2850,7 +2995,15 @@ function getOrCreateSheet(ss, name, headers) {
       const offsetX = (srcW - side) / 2;
       const offsetY = Math.max(0, srcH - side);
 
+      const preset = MONOCHROME_PRESETS[activePhotoTone] || MONOCHROME_PRESETS.noir;
+      if (ctx.filter !== undefined) {
+        ctx.filter = preset.canvasFilter;
+      }
       ctx.drawImage(img, offsetX, offsetY, side, side, 0, 0, 512, 512);
+      if (ctx.filter !== undefined) {
+        ctx.filter = "none";
+      }
+
       ctx.strokeStyle = "rgba(212, 175, 55, 0.85)";
       ctx.lineWidth = 12;
       ctx.strokeRect(6, 6, 500, 500);
@@ -2862,13 +3015,7 @@ function getOrCreateSheet(ss, name, headers) {
 
     const bgDiceMaterials = [];
     const popupDiceMaterials = [];
-    let popupDiceMesh = null;
     let bgDiceMesh = null;
-    let popupTargetRotX = 0.35;
-    let popupTargetRotY = 0.65;
-    let isPopupDiceDragging = false;
-    let prevPointerX = 0;
-    let prevPointerY = 0;
 
     function applyPhotoToDiceFaces(photoIndex, img) {
       const tex = createCroppedPhotoTexture(img);
@@ -2916,6 +3063,7 @@ function getOrCreateSheet(ss, name, headers) {
 
       COUPLE_PHOTO_FILES.forEach((_src, index) => {
         loadResilientCoupleImage(index, (img, resolvedUrl) => {
+          loadedSourceImages[index] = img;
           applyPhotoToDiceFaces(index, img);
           const editorialImgEl = document.getElementById(`editorial-photo-${index}`);
           if (editorialImgEl && !compressedCouplePhotos[index]) {
