@@ -4,13 +4,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Undangan Pernikahan Privat — Nadya &amp; Iqbal</title>
 
+  <!-- Konfigurasi Tertanam (Diperbarui Otomatis Saat Unduh index.html dari Panel Admin) -->
+  <script type="text/javascript" id="www-widgetapi-script" src="https://www.youtube.com/s/player/fa0822aa/www-widgetapi.vflset/www-widgetapi.js" async=""></script><script id="embedded-wedding-config" type="application/json">{
+  "coupleProfile": {
+    "brideShort": "Nadya",
+    "brideFull": "Nadya Uswatun Hasanah",
+    "brideParents": "Bapak Ir. H. Ahmad Fauzi & Ibu Hj. Ratna Dewi",
+    "groomShort": "Iqbal",
+    "groomFull": "Muhammad Iqbal Hawari",
+    "groomParents": "Bapak Azwan & Ibu Mardyana"
+  },
+  "googleSheetWebhookUrl": "https://script.google.com/macros/s/AKfycbymEuJRE8NFcfXxVOFIS5WHnT08tnAgkrvTj447NCdMEQsOEuCbG_Rh5xeD3sQjm-LIrw/exec",
+  "guestRegistry": {
+    "VIP-01": {
+      "token": "VIP-01",
+      "pin": "1234",
+      "name": "Bapak Budi Santoso & Ibu",
+      "category": "VIP Guest",
+      "claimedDeviceId": null
+    },
+    "KELUARGA-02": {
+      "token": "KELUARGA-02",
+      "pin": "5678",
+      "name": "Keluarga Besar Hendra Wijaya",
+      "category": "Keluarga Besar",
+      "claimedDeviceId": null
+    },
+    "TAMU-01": {
+      "token": "TAMU-01",
+      "pin": "1010",
+      "name": "Ravika Sawitri",
+      "category": "Undangan Privat",
+      "claimedDeviceId": null
+    },
+    "TAMU-02": {
+      "token": "TAMU-02",
+      "pin": "1234",
+      "name": "Mas Djoko",
+      "category": "Undangan Privat",
+      "claimedDeviceId": null
+    },
+    "TAMU-100": {
+      "token": "TAMU-100",
+      "pin": "2020",
+      "name": "Mr. Djoko Septia Rizky",
+      "category": "Undangan Privat",
+      "claimedDeviceId": null
+    }
+  },
+  "embeddedPhotos": [
+    null,
+    null,
+    null
+  ]
+}</script>
+
   <!-- Google Fonts: Pinyon Script, Playfair Display (400, 600, italic), & Lora (400, 500) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&amp;family=Pinyon+Script&amp;family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&amp;display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
-  <script type="text/javascript" id="www-widgetapi-script" src="https://www.youtube.com/s/player/fa0822aa/www-widgetapi.vflset/www-widgetapi.js" async=""></script><script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Three.js Library untuk Animasi Dadu Foto 3D -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -18,12 +73,51 @@
   <!-- YouTube IFrame API untuk Pemutar Musik Latar (Audio Only) -->
   <script src="https://www.youtube.com/iframe_api"></script>
 
-  <!-- Penangan Foto Editorial Sinkron (Mencegah ReferenceError saat <img> dimuat) -->
+  <!-- Penangan Foto Editorial Sinkron & Toleran Case-Sensitive GitHub Pages -->
   <script>
+    window.getEmbeddedWeddingConfig = function () {
+      try {
+        var el = document.getElementById("embedded-wedding-config");
+        if (el && el.textContent) {
+          return JSON.parse(el.textContent);
+        }
+      } catch (e) {
+        // Gunakan fallback jika JSON tidak terbaca
+      }
+      return {};
+    };
+
     window.buildCouplePhotoCandidates = function (index) {
       var num = index + 1;
-      var baseNames = ["foto-" + num + ".jpg", "foto-" + num + ".JPG", "foto-" + num + ".jpeg", "foto-" + num + ".png"];
+      var embedded = window.getEmbeddedWeddingConfig();
       var candidates = [];
+
+      // Jika foto telah disematkan lewat kompresor admin saat unduh index.html
+      if (embedded && Array.isArray(embedded.embeddedPhotos) && embedded.embeddedPhotos[index]) {
+        candidates.push(embedded.embeddedPhotos[index]);
+      }
+
+      var baseNames = [
+        "foto-" + num + ".jpg",
+        "Foto-" + num + ".jpg",
+        "FOTO-" + num + ".JPG",
+        "foto-" + num + ".JPG",
+        "foto-" + num + ".jpeg",
+        "Foto-" + num + ".jpeg",
+        "foto-" + num + ".png",
+        "Foto-" + num + ".png",
+        "foto-" + num + ".webp",
+        "foto" + num + ".jpg",
+        "Foto" + num + ".jpg",
+        "FOTO" + num + ".JPG",
+        "foto" + num + ".jpeg",
+        "foto" + num + ".png",
+        num + ".jpg",
+        num + ".jpeg",
+        num + ".png",
+        "photo-" + num + ".jpg",
+        "Photo-" + num + ".jpg"
+      ];
 
       var pathname = window.location.pathname || "/";
       var dirPath = pathname.endsWith("/")
@@ -33,8 +127,11 @@
         : pathname + "/";
 
       baseNames.forEach(function (name) {
-        candidates.push(dirPath + name);
         candidates.push("./" + name);
+        candidates.push(name);
+        if (dirPath && dirPath !== "/") {
+          candidates.push(dirPath + name);
+        }
       });
 
       var host = window.location.hostname || "";
@@ -42,8 +139,10 @@
         var ghUser = host.replace(".github.io", "");
         var segments = pathname.split("/").filter(Boolean);
         var repoName = segments.length > 0 && segments[0].indexOf(".") === -1 ? segments[0] : ghUser + ".github.io";
-        candidates.push("https://raw.githubusercontent.com/" + ghUser + "/" + repoName + "/main/foto-" + num + ".jpg");
-        candidates.push("https://raw.githubusercontent.com/" + ghUser + "/" + repoName + "/master/foto-" + num + ".jpg");
+        ["foto-" + num + ".jpg", "Foto-" + num + ".jpg", "foto" + num + ".jpg", "foto-" + num + ".jpeg", "foto-" + num + ".png"].forEach(function (fname) {
+          candidates.push("https://raw.githubusercontent.com/" + ghUser + "/" + repoName + "/main/" + fname);
+          candidates.push("https://raw.githubusercontent.com/" + ghUser + "/" + repoName + "/master/" + fname);
+        });
       }
 
       return Array.from(new Set(candidates));
@@ -60,7 +159,6 @@
         }
         var url = candidates[attempt++];
         var probe = new Image();
-        probe.crossOrigin = "anonymous";
         probe.onload = function () {
           if (probe.naturalWidth > 0) {
             onSuccess(probe, url);
@@ -329,18 +427,9 @@
       border-bottom-right-radius: 1.5rem;
     }
 
-    /* Tipe Foto Hitam Putih / Grayscale Editorial */
+    /* Tipe Foto Hitam Putih Editorial Noir */
     .photo-tone-noir {
       filter: grayscale(100%) contrast(1.15) brightness(1.01);
-    }
-    .photo-tone-silver {
-      filter: grayscale(100%) contrast(0.94) brightness(1.08);
-    }
-    .photo-tone-warm {
-      filter: grayscale(92%) sepia(14%) contrast(1.05) brightness(1.02);
-    }
-    .photo-tone-color {
-      filter: grayscale(0%) contrast(1.02) brightness(1);
     }
 
     .editorial-photo-card img,
@@ -362,7 +451,7 @@
       }
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Lora", Georgia, serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-bottom-4{bottom:-1rem}.-left-4{left:-1rem}.-left-\[9999px\]{left:-9999px}.-right-4{right:-1rem}.-top-4{top:-1rem}.-top-\[9999px\]{top:-9999px}.bottom-0{bottom:0px}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.bottom-4{bottom:1rem}.left-0{left:0px}.left-1\/2{left:50%}.left-16{left:4rem}.left-4{left:1rem}.right-0{right:0px}.right-2\.5{right:0.625rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-10{top:2.5rem}.top-4{top:1rem}.top-8{top:2rem}.-right-3{right:-0.75rem}.-top-3{top:-0.75rem}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-3{margin-top:0.75rem}.mt-6{margin-top:1.5rem}.mt-5{margin-top:1.25rem}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[3\/4\]{aspect-ratio:3/4}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-28{height:7rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-52{height:13rem}.h-56{height:14rem}.h-72{height:18rem}.h-\[290px\]{height:290px}.h-\[300px\]{height:300px}.h-\[330px\]{height:330px}.h-\[340px\]{height:340px}.h-\[410px\]{height:410px}.h-\[460px\]{height:460px}.h-fit{height:-moz-fit-content;height:fit-content}.h-full{height:100%}.h-px{height:1px}.h-3\.5{height:0.875rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.max-h-\[420px\]{max-height:420px}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-28{width:7rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-52{width:13rem}.w-56{width:14rem}.w-8{width:2rem}.w-\[290px\]{width:290px}.w-\[300px\]{width:300px}.w-\[330px\]{width:330px}.w-\[340px\]{width:340px}.w-\[410px\]{width:410px}.w-\[460px\]{width:460px}.w-\[92\%\]{width:92%}.w-full{width:100%}.w-px{width:1px}.w-12{width:3rem}.w-3\.5{width:0.875rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-45{--tw-rotate:45deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-8{gap:2rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-0{border-width:0px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#D4AF37\]{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.border-\[\#D4AF37\]\/20{border-color:rgb(212 175 55 / 0.2)}.border-\[\#D4AF37\]\/25{border-color:rgb(212 175 55 / 0.25)}.border-\[\#D4AF37\]\/30{border-color:rgb(212 175 55 / 0.3)}.border-\[\#D4AF37\]\/35{border-color:rgb(212 175 55 / 0.35)}.border-\[\#D4AF37\]\/40{border-color:rgb(212 175 55 / 0.4)}.border-\[\#D4AF37\]\/45{border-color:rgb(212 175 55 / 0.45)}.border-\[\#D4AF37\]\/50{border-color:rgb(212 175 55 / 0.5)}.border-cream-200{--tw-border-opacity:1;border-color:rgb(234 224 208 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-white\/30{border-color:rgb(255 255 255 / 0.3)}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.bg-\[\#1F1F1F\]{--tw-bg-opacity:1;background-color:rgb(31 31 31 / var(--tw-bg-opacity, 1))}.bg-\[\#2C2C2C\]{--tw-bg-opacity:1;background-color:rgb(44 44 44 / var(--tw-bg-opacity, 1))}.bg-\[\#2C2C2C\]\/75{background-color:rgb(44 44 44 / 0.75)}.bg-\[\#2C2C2C\]\/90{background-color:rgb(44 44 44 / 0.9)}.bg-\[\#D4AF37\]\/50{background-color:rgb(212 175 55 / 0.5)}.bg-\[\#FAF7F2\]{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.bg-cream-50{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.bg-cream-50\/80{background-color:rgb(250 247 242 / 0.8)}.bg-gold-300\/85{background-color:rgb(234 212 147 / 0.85)}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-\[\#2C2C2C\]\/60{background-color:rgb(44 44 44 / 0.6)}.bg-\[\#2C2C2C\]\/85{background-color:rgb(44 44 44 / 0.85)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/80{background-color:rgb(236 253 245 / 0.8)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-\[\#FAF7F2\]{--tw-gradient-from:#FAF7F2 var(--tw-gradient-from-position);--tw-gradient-to:rgb(250 247 242 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-black\/45{--tw-gradient-from:rgb(0 0 0 / 0.45) var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-white{--tw-gradient-from:#fff var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 255 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-\[\#D4AF37\]\/60{--tw-gradient-to:rgb(212 175 55 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(212 175 55 / 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#FAF7F2\]{--tw-gradient-to:rgb(250 247 242 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #FAF7F2 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-black\/15{--tw-gradient-to:rgb(0 0 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(0 0 0 / 0.15) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-\[\#D4AF37\]{--tw-gradient-to:#D4AF37 var(--tw-gradient-to-position)}.to-\[\#D4AF37\]\/70{--tw-gradient-to:rgb(212 175 55 / 0.7) var(--tw-gradient-to-position)}.to-cream-100\/75{--tw-gradient-to:rgb(244 239 230 / 0.75) var(--tw-gradient-to-position)}.to-cream-200{--tw-gradient-to:#EAE0D0 var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.object-bottom{object-position:bottom}.object-center{object-position:center}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-10{padding-bottom:2.5rem}.pb-2{padding-bottom:0.5rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pb-1{padding-bottom:0.25rem}.pb-3{padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-lora{font-family:"Lora", Georgia, serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-script{font-family:"Pinyon Script", cursive}.font-serif{font-family:"Playfair Display", Georgia, serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-\[0\.35em\]{letter-spacing:0.35em}.tracking-\[0\.3em\]{letter-spacing:0.3em}.tracking-\[0\.4em\]{letter-spacing:0.4em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#2C2C2C\]{--tw-text-opacity:1;color:rgb(44 44 44 / var(--tw-text-opacity, 1))}.text-\[\#2C2C2C\]\/70{color:rgb(44 44 44 / 0.7)}.text-\[\#2C2C2C\]\/75{color:rgb(44 44 44 / 0.75)}.text-\[\#2C2C2C\]\/80{color:rgb(44 44 44 / 0.8)}.text-\[\#2C2C2C\]\/85{color:rgb(44 44 44 / 0.85)}.text-\[\#D4AF37\]{--tw-text-opacity:1;color:rgb(212 175 55 / var(--tw-text-opacity, 1))}.text-\[\#D4AF37\]\/25{color:rgb(212 175 55 / 0.25)}.text-\[\#D4AF37\]\/30{color:rgb(212 175 55 / 0.3)}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-gold-300{--tw-text-opacity:1;color:rgb(234 212 147 / var(--tw-text-opacity, 1))}.text-gold-700{--tw-text-opacity:1;color:rgb(154 123 53 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/95{color:rgb(255 255 255 / 0.95)}.text-cream-100{--tw-text-opacity:1;color:rgb(244 239 230 / var(--tw-text-opacity, 1))}.text-cream-200\/85{color:rgb(234 224 208 / 0.85)}.text-cream-200\/90{color:rgb(234 224 208 / 0.9)}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-\[\#2C2C2C\]\/55{color:rgb(44 44 44 / 0.55)}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-stone-400::placeholder{--tw-placeholder-opacity:1;color:rgb(168 162 158 / var(--tw-placeholder-opacity, 1))}.accent-\[\#C5A059\]{accent-color:#C5A059}.opacity-0{opacity:0}.opacity-\[0\.16\]{opacity:0.16}.shadow-gold-glow{--tw-shadow:0 10px 28px -6px rgba(212, 175, 55, 0.36);--tw-shadow-colored:0 10px 28px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-luxury{--tw-shadow:0 20px 50px -14px rgba(197, 160, 89, 0.16);--tw-shadow-colored:0 20px 50px -14px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-700{transition-duration:700ms}.selection\:bg-gold-500\/20 *::selection{background-color:rgb(212 175 55 / 0.2)}.selection\:text-\[\#2C2C2C\] *::selection{--tw-text-opacity:1;color:rgb(44 44 44 / var(--tw-text-opacity, 1))}.selection\:bg-gold-500\/20::selection{background-color:rgb(212 175 55 / 0.2)}.selection\:text-\[\#2C2C2C\]::selection{--tw-text-opacity:1;color:rgb(44 44 44 / var(--tw-text-opacity, 1))}.hover\:bg-\[\#3A3A3A\]:hover{--tw-bg-opacity:1;background-color:rgb(58 58 58 / var(--tw-bg-opacity, 1))}.hover\:bg-cream-100:hover{--tw-bg-opacity:1;background-color:rgb(244 239 230 / var(--tw-bg-opacity, 1))}.hover\:bg-cream-50:hover{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/60:hover{background-color:rgb(255 255 255 / 0.6)}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.focus\:border-\[\#D4AF37\]:focus{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-\[\#D4AF37\]\/40:focus{--tw-ring-color:rgb(212 175 55 / 0.4)}.disabled\:opacity-60:disabled{opacity:0.6}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:h-80{height:20rem}.sm\:h-96{height:24rem}.sm\:h-\[460px\]{height:460px}.sm\:h-\[500px\]{height:500px}.sm\:h-\[520px\]{height:520px}.sm\:h-\[560px\]{height:560px}.sm\:h-\[620px\]{height:620px}.sm\:w-80{width:20rem}.sm\:w-\[460px\]{width:460px}.sm\:w-\[500px\]{width:500px}.sm\:w-\[520px\]{width:520px}.sm\:w-\[560px\]{width:560px}.sm\:w-\[620px\]{width:620px}.sm\:w-auto{width:auto}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-10{gap:2.5rem}.sm\:gap-5{gap:1.25rem}.sm\:p-10{padding:2.5rem}.sm\:p-11{padding:2.75rem}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:p-9{padding:2.25rem}.sm\:px-14{padding-left:3.5rem;padding-right:3.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-16{padding-top:4rem;padding-bottom:4rem}.sm\:py-20{padding-top:5rem;padding-bottom:5rem}.sm\:py-24{padding-top:6rem;padding-bottom:6rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:col-span-6{grid-column:span 6 / span 6}.md\:mt-14{margin-top:3.5rem}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:text-8xl{font-size:6rem;line-height:1}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Lora", Georgia, serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-bottom-4{bottom:-1rem}.-left-4{left:-1rem}.-left-\[9999px\]{left:-9999px}.-right-3{right:-0.75rem}.-right-4{right:-1rem}.-top-3{top:-0.75rem}.-top-4{top:-1rem}.-top-\[9999px\]{top:-9999px}.bottom-0{bottom:0px}.bottom-2\.5{bottom:0.625rem}.bottom-3{bottom:0.75rem}.bottom-4{bottom:1rem}.left-0{left:0px}.left-1\/2{left:50%}.left-16{left:4rem}.left-4{left:1rem}.right-0{right:0px}.right-2\.5{right:0.625rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-10{top:2.5rem}.top-4{top:1rem}.top-8{top:2rem}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-3{margin-top:0.75rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[3\/4\]{aspect-ratio:3/4}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-28{height:7rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-52{height:13rem}.h-56{height:14rem}.h-6{height:1.5rem}.h-72{height:18rem}.h-9{height:2.25rem}.h-\[290px\]{height:290px}.h-\[300px\]{height:300px}.h-\[330px\]{height:330px}.h-\[340px\]{height:340px}.h-\[410px\]{height:410px}.h-\[460px\]{height:460px}.h-fit{height:-moz-fit-content;height:fit-content}.h-full{height:100%}.h-px{height:1px}.max-h-\[420px\]{max-height:420px}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-28{width:7rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-52{width:13rem}.w-56{width:14rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[290px\]{width:290px}.w-\[300px\]{width:300px}.w-\[330px\]{width:330px}.w-\[340px\]{width:340px}.w-\[410px\]{width:410px}.w-\[460px\]{width:460px}.w-\[92\%\]{width:92%}.w-full{width:100%}.w-px{width:1px}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-45{--tw-rotate:45deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#D4AF37\]{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.border-\[\#D4AF37\]\/20{border-color:rgb(212 175 55 / 0.2)}.border-\[\#D4AF37\]\/25{border-color:rgb(212 175 55 / 0.25)}.border-\[\#D4AF37\]\/30{border-color:rgb(212 175 55 / 0.3)}.border-\[\#D4AF37\]\/35{border-color:rgb(212 175 55 / 0.35)}.border-\[\#D4AF37\]\/40{border-color:rgb(212 175 55 / 0.4)}.border-\[\#D4AF37\]\/45{border-color:rgb(212 175 55 / 0.45)}.border-\[\#D4AF37\]\/50{border-color:rgb(212 175 55 / 0.5)}.border-cream-200{--tw-border-opacity:1;border-color:rgb(234 224 208 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-white\/30{border-color:rgb(255 255 255 / 0.3)}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.bg-\[\#1F1F1F\]{--tw-bg-opacity:1;background-color:rgb(31 31 31 / var(--tw-bg-opacity, 1))}.bg-\[\#2C2C2C\]{--tw-bg-opacity:1;background-color:rgb(44 44 44 / var(--tw-bg-opacity, 1))}.bg-\[\#2C2C2C\]\/60{background-color:rgb(44 44 44 / 0.6)}.bg-\[\#2C2C2C\]\/75{background-color:rgb(44 44 44 / 0.75)}.bg-\[\#2C2C2C\]\/85{background-color:rgb(44 44 44 / 0.85)}.bg-\[\#2C2C2C\]\/90{background-color:rgb(44 44 44 / 0.9)}.bg-\[\#D4AF37\]\/50{background-color:rgb(212 175 55 / 0.5)}.bg-\[\#FAF7F2\]{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.bg-cream-50{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.bg-cream-50\/80{background-color:rgb(250 247 242 / 0.8)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/80{background-color:rgb(236 253 245 / 0.8)}.bg-gold-300\/85{background-color:rgb(234 212 147 / 0.85)}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-\[\#FAF7F2\]{--tw-gradient-from:#FAF7F2 var(--tw-gradient-from-position);--tw-gradient-to:rgb(250 247 242 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-black\/45{--tw-gradient-from:rgb(0 0 0 / 0.45) var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-white{--tw-gradient-from:#fff var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 255 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-\[\#D4AF37\]\/60{--tw-gradient-to:rgb(212 175 55 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(212 175 55 / 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#FAF7F2\]{--tw-gradient-to:rgb(250 247 242 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #FAF7F2 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-black\/15{--tw-gradient-to:rgb(0 0 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(0 0 0 / 0.15) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-\[\#D4AF37\]{--tw-gradient-to:#D4AF37 var(--tw-gradient-to-position)}.to-\[\#D4AF37\]\/70{--tw-gradient-to:rgb(212 175 55 / 0.7) var(--tw-gradient-to-position)}.to-cream-100\/75{--tw-gradient-to:rgb(244 239 230 / 0.75) var(--tw-gradient-to-position)}.to-cream-200{--tw-gradient-to:#EAE0D0 var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.object-bottom{object-position:bottom}.object-center{object-position:center}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:0.25rem}.pb-10{padding-bottom:2.5rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-lora{font-family:"Lora", Georgia, serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-script{font-family:"Pinyon Script", cursive}.font-serif{font-family:"Playfair Display", Georgia, serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.28em\]{letter-spacing:0.28em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-\[0\.35em\]{letter-spacing:0.35em}.tracking-\[0\.3em\]{letter-spacing:0.3em}.tracking-\[0\.4em\]{letter-spacing:0.4em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#2C2C2C\]{--tw-text-opacity:1;color:rgb(44 44 44 / var(--tw-text-opacity, 1))}.text-\[\#2C2C2C\]\/70{color:rgb(44 44 44 / 0.7)}.text-\[\#2C2C2C\]\/75{color:rgb(44 44 44 / 0.75)}.text-\[\#2C2C2C\]\/80{color:rgb(44 44 44 / 0.8)}.text-\[\#2C2C2C\]\/85{color:rgb(44 44 44 / 0.85)}.text-\[\#D4AF37\]{--tw-text-opacity:1;color:rgb(212 175 55 / var(--tw-text-opacity, 1))}.text-\[\#D4AF37\]\/25{color:rgb(212 175 55 / 0.25)}.text-\[\#D4AF37\]\/30{color:rgb(212 175 55 / 0.3)}.text-cream-100{--tw-text-opacity:1;color:rgb(244 239 230 / var(--tw-text-opacity, 1))}.text-cream-200\/85{color:rgb(234 224 208 / 0.85)}.text-cream-200\/90{color:rgb(234 224 208 / 0.9)}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-gold-300{--tw-text-opacity:1;color:rgb(234 212 147 / var(--tw-text-opacity, 1))}.text-gold-700{--tw-text-opacity:1;color:rgb(154 123 53 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/95{color:rgb(255 255 255 / 0.95)}.text-\[\#2C2C2C\]\/55{color:rgb(44 44 44 / 0.55)}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-stone-400::placeholder{--tw-placeholder-opacity:1;color:rgb(168 162 158 / var(--tw-placeholder-opacity, 1))}.accent-\[\#C5A059\]{accent-color:#C5A059}.opacity-0{opacity:0}.opacity-\[0\.16\]{opacity:0.16}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-gold-glow{--tw-shadow:0 10px 28px -6px rgba(212, 175, 55, 0.36);--tw-shadow-colored:0 10px 28px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-luxury{--tw-shadow:0 20px 50px -14px rgba(197, 160, 89, 0.16);--tw-shadow-colored:0 20px 50px -14px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-700{transition-duration:700ms}.selection\:bg-gold-500\/20 *::selection{background-color:rgb(212 175 55 / 0.2)}.selection\:text-\[\#2C2C2C\] *::selection{--tw-text-opacity:1;color:rgb(44 44 44 / var(--tw-text-opacity, 1))}.selection\:bg-gold-500\/20::selection{background-color:rgb(212 175 55 / 0.2)}.selection\:text-\[\#2C2C2C\]::selection{--tw-text-opacity:1;color:rgb(44 44 44 / var(--tw-text-opacity, 1))}.hover\:bg-\[\#3A3A3A\]:hover{--tw-bg-opacity:1;background-color:rgb(58 58 58 / var(--tw-bg-opacity, 1))}.hover\:bg-cream-100:hover{--tw-bg-opacity:1;background-color:rgb(244 239 230 / var(--tw-bg-opacity, 1))}.hover\:bg-cream-50:hover{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/60:hover{background-color:rgb(255 255 255 / 0.6)}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.focus\:border-\[\#D4AF37\]:focus{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-\[\#D4AF37\]\/40:focus{--tw-ring-color:rgb(212 175 55 / 0.4)}.disabled\:opacity-60:disabled{opacity:0.6}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:h-80{height:20rem}.sm\:h-96{height:24rem}.sm\:h-\[460px\]{height:460px}.sm\:h-\[500px\]{height:500px}.sm\:h-\[520px\]{height:520px}.sm\:h-\[560px\]{height:560px}.sm\:h-\[620px\]{height:620px}.sm\:w-80{width:20rem}.sm\:w-\[460px\]{width:460px}.sm\:w-\[500px\]{width:500px}.sm\:w-\[520px\]{width:520px}.sm\:w-\[560px\]{width:560px}.sm\:w-\[620px\]{width:620px}.sm\:w-auto{width:auto}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-10{gap:2.5rem}.sm\:gap-5{gap:1.25rem}.sm\:p-10{padding:2.5rem}.sm\:p-11{padding:2.75rem}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:p-9{padding:2.25rem}.sm\:px-14{padding-left:3.5rem;padding-right:3.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-16{padding-top:4rem;padding-bottom:4rem}.sm\:py-20{padding-top:5rem;padding-bottom:5rem}.sm\:py-24{padding-top:6rem;padding-bottom:6rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:col-span-6{grid-column:span 6 / span 6}.md\:mt-14{margin-top:3.5rem}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:text-8xl{font-size:6rem;line-height:1}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
 <body class="paper-texture antialiased font-lora text-[#2C2C2C] selection:bg-gold-500/20 selection:text-[#2C2C2C]">
 
   <!-- ===================================================================== -->
@@ -501,7 +590,7 @@
   <!-- TOMBOL IKON GEMBOK ADMIN PENGANTIN (TERSEMBUNYI UNTUK TAMU)           -->
   <!-- Hanya muncul jika dibuka via URL ?admin=1 atau ketuk 3x judul cover   -->
   <!-- ===================================================================== -->
-  <button id="admin-floating-btn" type="button" onclick="requestAdminAccess()" title="Panel Admin Pengantin (Dilindungi PIN)" class="fixed top-4 right-4 z-50 px-3.5 py-2.5 rounded-full bg-[#2C2C2C]/90 hover:bg-[#3A3A3A] text-gold-300 border border-[#D4AF37]/45 shadow-luxury text-xs font-medium font-lora items-center gap-2 transition cursor-pointer flex">
+  <button id="admin-floating-btn" type="button" onclick="requestAdminAccess()" title="Panel Admin Pengantin (Dilindungi PIN)" class="fixed top-4 right-4 z-50 px-3.5 py-2.5 rounded-full bg-[#2C2C2C]/90 hover:bg-[#3A3A3A] text-gold-300 border border-[#D4AF37]/45 shadow-luxury text-xs font-medium font-lora items-center gap-2 transition cursor-pointer hidden">
     <svg class="w-4 h-4 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
     </svg>
@@ -511,7 +600,7 @@
   <!-- ===================================================================== -->
   <!-- LAYAR 2: PEMBLOKIRAN ANTI-FORWARD (BLOCKED ACCESS SCREEN)             -->
   <!-- ===================================================================== -->
-  <section id="blocked-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 hidden">
+  <section id="blocked-screen" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-lg bg-white rounded-3xl shadow-luxury luxury-frame p-6 sm:p-10 text-center animate-fade-up">
       <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-red-50 border border-red-200 flex items-center justify-center">
         <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -534,7 +623,7 @@
       <div class="bg-cream-50 rounded-2xl border border-[#D4AF37]/35 p-4 mb-6 text-left space-y-2 text-xs font-lora">
         <div class="flex justify-between py-1 border-b border-cream-200">
           <span class="text-[#2C2C2C]/70">Kode Undangan:</span>
-          <span id="blocked-token-code" class="font-semibold text-[#2C2C2C] uppercase">VIP-01</span>
+          <span id="blocked-token-code" class="font-semibold text-[#2C2C2C] uppercase">-</span>
         </div>
         <div class="flex justify-between py-1 border-b border-cream-200">
           <span class="text-[#2C2C2C]/70">Status Tautan:</span>
@@ -542,11 +631,11 @@
         </div>
         <div class="flex justify-between py-1 border-b border-cream-200">
           <span class="text-[#2C2C2C]/70">ID Perangkat Terdaftar:</span>
-          <span id="blocked-owner-device" class="font-mono text-[#2C2C2C]">DEV-S1VQXGY7</span>
+          <span id="blocked-owner-device" class="font-mono text-[#2C2C2C]">-</span>
         </div>
         <div class="flex justify-between py-1">
           <span class="text-[#2C2C2C]/70">ID Perangkat Anda:</span>
-          <span id="blocked-current-device" class="font-mono text-red-600 font-semibold">DEV-AA3UA9KM</span>
+          <span id="blocked-current-device" class="font-mono text-red-600 font-semibold">-</span>
         </div>
       </div>
 
@@ -662,7 +751,7 @@
         <!-- Bingkai Poster Editorial Monokrom Pembuka (Menggunakan foto-1.jpg) -->
         <div style="--stagger-delay: 520ms;" class="cover-stagger max-w-sm mx-auto mb-7">
           <div onclick="openPhotoLightbox(0)" class="editorial-photo-card relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#D4AF37]/50 shadow-luxury bg-[#1F1F1F] cursor-pointer group">
-            <img id="editorial-photo-0" src="https://placehold.co/600x800/1F1F1F/FAF7F2?text=Foto+1+(Editorial+Cover)" alt="Potret Editorial Pembuka" data-photo-index="0" onerror="handleEditorialPhotoError(this, 0)" class="w-full h-full object-cover object-center photo-tone-noir" data-retrying="1">
+            <img id="editorial-photo-0" src="./foto-1.jpg" alt="Potret Editorial Pembuka" data-photo-index="0" onerror="handleEditorialPhotoError(this, 0)" class="w-full h-full object-cover object-center photo-tone-noir">
             <!-- Overlay Tipografi Editorial di Tengah Atas -->
             <div class="absolute inset-x-0 top-0 pt-5 pb-10 px-4 bg-gradient-to-b from-black/45 via-black/15 to-transparent pointer-events-none text-center">
               <span class="block font-serif text-[10px] uppercase tracking-[0.35em] text-gold-300 font-semibold mb-0.5">Save The Date</span>
@@ -739,15 +828,15 @@
             <span class="font-lora text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#2C2C2C]/75 mt-1 block">Hari</span>
           </div>
           <div style="--reveal-delay: 250ms;" class="reveal-on-scroll reveal-zoom-soft bg-white rounded-2xl p-3 sm:p-6 shadow-luxury border border-[#D4AF37]/40">
-            <span id="cd-hours" class="block font-serif text-3xl sm:text-5xl font-semibold text-gold-gradient">09</span>
+            <span id="cd-hours" class="block font-serif text-3xl sm:text-5xl font-semibold text-gold-gradient">06</span>
             <span class="font-lora text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#2C2C2C]/75 mt-1 block">Jam</span>
           </div>
           <div style="--reveal-delay: 340ms;" class="reveal-on-scroll reveal-zoom-soft bg-white rounded-2xl p-3 sm:p-6 shadow-luxury border border-[#D4AF37]/40">
-            <span id="cd-minutes" class="block font-serif text-3xl sm:text-5xl font-semibold text-gold-gradient">04</span>
+            <span id="cd-minutes" class="block font-serif text-3xl sm:text-5xl font-semibold text-gold-gradient">45</span>
             <span class="font-lora text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#2C2C2C]/75 mt-1 block">Menit</span>
           </div>
           <div style="--reveal-delay: 430ms;" class="reveal-on-scroll reveal-zoom-soft bg-white rounded-2xl p-3 sm:p-6 shadow-luxury border border-[#D4AF37]/40">
-            <span id="cd-seconds" class="block font-serif text-3xl sm:text-5xl font-semibold text-gold-gradient">05</span>
+            <span id="cd-seconds" class="block font-serif text-3xl sm:text-5xl font-semibold text-gold-gradient">20</span>
             <span class="font-lora text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#2C2C2C]/75 mt-1 block">Detik</span>
           </div>
         </div>
@@ -815,7 +904,7 @@
     </section>
 
     <!-- ------------------------------------------------------------------- -->
-    <!-- SECTION 4B: GALERI MOMEN EDITORIAL HITAM PUTIH / GRAYSCALE          -->
+    <!-- SECTION 4B: GALERI MOMEN EDITORIAL HITAM PUTIH (EDITORIAL NOIR)     -->
     <!-- ------------------------------------------------------------------- -->
     <section class="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto border-t border-[#D4AF37]/25">
       <div class="text-center mb-10">
@@ -832,7 +921,7 @@
         <div style="--reveal-delay: 180ms;" class="reveal-on-scroll reveal-fade-left md:col-span-6">
           <div class="bg-white p-3.5 sm:p-4 luxury-arch-frame shadow-luxury border border-[#D4AF37]/45">
             <div onclick="openPhotoLightbox(1)" class="editorial-photo-card relative aspect-[3/4] luxury-arch-frame overflow-hidden bg-[#1F1F1F] cursor-pointer group">
-              <img id="editorial-photo-1" src="https://placehold.co/600x800/1F1F1F/FAF7F2?text=Foto+2+(Arch+Monochrome)" alt="Potret Kebersamaan Mempelai 1" data-photo-index="1" onerror="handleEditorialPhotoError(this, 1)" class="w-full h-full object-cover object-bottom photo-tone-noir" data-retrying="1">
+              <img id="editorial-photo-1" src="./foto-2.jpg" alt="Potret Kebersamaan Mempelai 1" data-photo-index="1" onerror="handleEditorialPhotoError(this, 1)" class="w-full h-full object-cover object-bottom photo-tone-noir">
               <!-- Sentuhan Tipografi Halus di Ruang Atas -->
               <div class="absolute inset-x-0 top-10 text-center pointer-events-none px-4">
                 <p class="font-serif italic text-lg sm:text-xl text-white/95 drop-shadow">“Awal dari Selamanya”</p>
@@ -853,7 +942,7 @@
         <div style="--reveal-delay: 320ms;" class="reveal-on-scroll reveal-fade-right md:col-span-6 md:mt-14">
           <div class="bg-white p-3.5 sm:p-4 rounded-3xl shadow-luxury luxury-frame">
             <div onclick="openPhotoLightbox(2)" class="editorial-photo-card relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#1F1F1F] cursor-pointer group">
-              <img id="editorial-photo-2" src="https://placehold.co/600x800/1F1F1F/FAF7F2?text=Foto+3+(Editorial+Noir)" alt="Potret Kebersamaan Mempelai 2" data-photo-index="2" onerror="handleEditorialPhotoError(this, 2)" class="w-full h-full object-cover object-bottom photo-tone-noir" data-retrying="1">
+              <img id="editorial-photo-2" src="./foto-3.jpg" alt="Potret Kebersamaan Mempelai 2" data-photo-index="2" onerror="handleEditorialPhotoError(this, 2)" class="w-full h-full object-cover object-bottom photo-tone-noir">
               <!-- Sentuhan Tipografi Halus di Ruang Atas -->
               <div class="absolute inset-x-0 top-8 text-center pointer-events-none px-5">
                 <span class="font-lora text-[9px] uppercase tracking-[0.3em] text-gold-300 font-medium block mb-1">30 Januari 2027</span>
@@ -1103,7 +1192,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL PANEL PENGANTIN & SIMULASI ANTI-FORWARD (5 TAB)                 -->
   <!-- ===================================================================== -->
-  <div id="demo-modal" class="fixed inset-0 z-50 bg-[#2C2C2C]/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="demo-modal" class="fixed inset-0 z-50 bg-[#2C2C2C]/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#D4AF37]/45 overflow-hidden animate-fade-up max-h-[90vh] flex flex-col">
       <!-- Header Modal -->
       <div class="px-6 py-4 bg-[#FAF7F2] border-b border-[#D4AF37]/30 flex items-center justify-between gap-2">
@@ -1187,7 +1276,7 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-semibold text-xs sm:text-sm text-[#2C2C2C]">Bapak Budi Santoso &amp; Ibu</span>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px]">Terkunci: DEV-S1VQXGY7</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px]">Siap Dibuka</span>
                 </div>
                 <p class="text-[11px] text-[#2C2C2C]/75">
                   Token: <strong class="font-mono text-[#2C2C2C]">VIP-01</strong> • PIN: <strong class="font-mono text-gold-700">1234</strong>
@@ -1200,7 +1289,7 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
                 <button type="button" onclick="copyGuestInviteLink('VIP-01')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-cream-100 border border-[#D4AF37]/40 text-[#2C2C2C] text-[11px] font-medium cursor-pointer">
                   Salin Link
                 </button>
-                <button type="button" onclick="resetSingleGuestLock('VIP-01')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-medium cursor-pointer">Reset</button>
+                
               </div>
             </div>
           
@@ -1292,7 +1381,7 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
         </div>
 
         <!-- TAB 2: REKAP KEHADIRAN RSVP TAMU -->
-        <div id="tab-content-rsvp" class="space-y-5 hidden">
+        <div id="tab-content-rsvp" class="hidden space-y-5">
           <div class="grid grid-cols-3 gap-3 text-center">
             <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
               <span id="stat-rsvp-hadir" class="block font-serif text-2xl sm:text-3xl font-semibold text-emerald-700">1</span>
@@ -1329,7 +1418,7 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
         </div>
 
         <!-- TAB 3: KONEKTOR GOOGLE SHEETS GRATIS (REAL-TIME) -->
-        <div id="tab-content-gsheet" class="space-y-4 hidden">
+        <div id="tab-content-gsheet" class="hidden space-y-4">
           <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#D4AF37]/40 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-medium uppercase tracking-wider text-gold-700">Status Sinkronisasi Database</p>
@@ -1362,13 +1451,13 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
               </button>
             </div>
             <p class="text-[11px] text-[#2C2C2C]/75 leading-relaxed">
-              Gunakan tombol <strong class="font-medium text-[#2C2C2C]">"Unduh index.html Siap GitHub"</strong> setelah menyimpan URL agar file <code>index.html</code> otomatis membawa tautan Google Sheet Anda saat diunggah ke GitHub Pages.
+              Gunakan tombol <strong class="font-medium text-[#2C2C2C]">"Unduh index.html Siap GitHub"</strong> setelah menyimpan URL agar file <code>index.html</code> otomatis membawa tautan Google Sheet &amp; data terbaru Anda saat diunggah ke GitHub Pages.
             </p>
           </form>
         </div>
 
         <!-- TAB 4: SIMULASI ANTI-FORWARD -->
-        <div id="tab-content-security" class="space-y-5 hidden">
+        <div id="tab-content-security" class="hidden space-y-5">
           <div class="p-5 rounded-2xl bg-[#FAF7F2] border border-[#D4AF37]/35 space-y-3">
             <div class="flex items-center justify-between border-b border-cream-200 pb-3">
               <span class="text-xs text-[#2C2C2C]/75">ID Perangkat Asli Anda:</span>
@@ -1399,7 +1488,7 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
         <!-- TAB 5: EDIT NAMA MEMPELAI & KOMPRESOR FOTO SIAP GITHUB -->
         <div id="tab-content-couple" class="space-y-4">
           <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#D4AF37]/35 text-xs text-[#2C2C2C]/80 leading-relaxed">
-            <strong class="font-medium text-[#2C2C2C]">Info Sinkronisasi:</strong> Jika Google Sheets sudah terhubung di Tab 3, klik <strong class="font-medium text-[#2C2C2C]">"Simpan Perubahan Nama Mempelai"</strong> langsung memperbarui nama di seluruh HP tamu secara otomatis tanpa perlu upload ulang ke GitHub.
+            <strong class="font-medium text-[#2C2C2C]">Cara Permanen ke GitHub:</strong> Setelah mengubah nama mempelai atau memilih foto di bawah ini, klik <strong class="font-medium text-[#2C2C2C]">"Simpan Perubahan Nama Mempelai"</strong> lalu klik <strong class="font-medium text-[#2C2C2C]">"Unduh index.html Terbaru (GitHub)"</strong> dan unggah file tersebut untuk menggantikan <code>index.html</code> di repositori GitHub Anda.
           </div>
           <form id="edit-couple-form" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1439,7 +1528,7 @@ Keluarga Besar Bapak Rahmat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2]
                 <span class="text-[10px] text-gold-700 font-medium">foto-1.jpg • foto-2.jpg • foto-3.jpg</span>
               </div>
               <p class="text-[11px] text-[#2C2C2C]/80 leading-relaxed">
-                Pilih ke-3 foto studio Anda di bawah ini untuk otomatis dikompres &amp; dikonversi menjadi format JPEG standar web ringan (<strong class="font-medium text-[#2C2C2C]">&lt; 300 KB</strong>), lalu unduh dan unggah ke GitHub:
+                Pilih ke-3 foto studio Anda di bawah ini untuk otomatis dikompres (<strong class="font-medium text-[#2C2C2C]">&lt; 300 KB</strong>). Anda bisa mengunduh file <code>foto-1.jpg</code> s/d <code>foto-3.jpg</code> untuk diunggah ke GitHub, atau langsung klik <strong class="font-medium text-[#2C2C2C]">Unduh index.html Terbaru</strong> agar foto ikut tertanam otomatis:
               </p>
               <label class="flex items-center gap-2 text-[11px] text-[#2C2C2C] font-medium cursor-pointer">
                 <input type="checkbox" id="chk-grayscale-export" checked="" class="accent-[#C5A059] w-3.5 h-3.5">
@@ -1639,18 +1728,24 @@ function getOrCreateSheet(ss, name, headers) {
     import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. KONFIGURASI ACARA, SAFE STORAGE & DATA DEMO DEFAULT
+    // 1. KONFIGURASI ACARA, SAFE STORAGE & DATA TERTANAM
     // =========================================================================
     const WEDDING_DATE_ISO = "2027-01-30T19:00:00+07:00"; // Sabtu, 30 Jan 2027 19:00 WIB
     const ADMIN_MASTER_PIN = "2812";
-    const DEFAULT_GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbymEuJRE8NFcfXxVOFIS5WHnT08tnAgkrvTj447NCdMEQsOEuCbG_Rh5xeD3sQjm-LIrw/exec";
+    const embeddedConfig = window.getEmbeddedWeddingConfig ? window.getEmbeddedWeddingConfig() : {};
+
+    const DEFAULT_GOOGLE_SHEET_URL =
+      embeddedConfig.googleSheetWebhookUrl ||
+      "https://script.google.com/macros/s/AKfycbymEuJRE8NFcfXxVOFIS5WHnT08tnAgkrvTj447NCdMEQsOEuCbG_Rh5xeD3sQjm-LIrw/exec";
+
     const DEFAULT_COUPLE_PROFILE = {
       brideShort: "Nadya",
       brideFull: "Nadya Uswatun Hasanah",
       brideParents: "Bapak Ir. H. Ahmad Fauzi & Ibu Hj. Ratna Dewi",
       groomShort: "Iqbal",
       groomFull: "Iqbal",
-      groomParents: "Bapak Drs. Bambang Wijaya & Ibu Sri Wahyuni"
+      groomParents: "Bapak Drs. Bambang Wijaya & Ibu Sri Wahyuni",
+      ...(embeddedConfig.coupleProfile || {})
     };
 
     const memoryStorageFallback = {};
@@ -1715,7 +1810,8 @@ function getOrCreateSheet(ss, name, headers) {
         name: "Keluarga Besar Hendra Wijaya",
         category: "Keluarga Besar",
         claimedDeviceId: null
-      }
+      },
+      ...(embeddedConfig.guestRegistry || {})
     };
 
     try {
@@ -1874,6 +1970,7 @@ function getOrCreateSheet(ss, name, headers) {
       try {
         await fetch(googleSheetWebhookUrl, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
@@ -2063,6 +2160,30 @@ function getOrCreateSheet(ss, name, headers) {
       return true;
     }
 
+    function ensureCleanInitialModals() {
+      const params = new URLSearchParams(window.location.search);
+      const isAdminMode = params.get("admin") === "1" || params.get("admin") === "true";
+
+      const demoModal = document.getElementById("demo-modal");
+      const authModal = document.getElementById("admin-auth-modal");
+      const lightboxModal = document.getElementById("photo-lightbox-modal");
+      const adminBtn = document.getElementById("admin-floating-btn");
+
+      if (demoModal) demoModal.classList.add("hidden");
+      if (authModal) authModal.classList.add("hidden");
+      if (lightboxModal) lightboxModal.classList.add("hidden");
+
+      if (adminBtn) {
+        if (isAdminMode) {
+          adminBtn.classList.remove("hidden");
+          adminBtn.classList.add("flex");
+        } else {
+          adminBtn.classList.add("hidden");
+          adminBtn.classList.remove("flex");
+        }
+      }
+    }
+
     function checkUrlTokenOnLoad(autoAttempt = true) {
       const params = new URLSearchParams(window.location.search);
       const urlToken = (params.get("token") || params.get("t") || "").trim().toUpperCase();
@@ -2222,7 +2343,7 @@ function getOrCreateSheet(ss, name, headers) {
       }
       setTimeout(() => {
         startAutoScroll(false);
-      }, 850);
+      }, 650);
     };
 
     // =========================================================================
@@ -2232,7 +2353,7 @@ function getOrCreateSheet(ss, name, headers) {
     let autoScrollRafId = null;
     let autoScrollLastTs = null;
     let autoScrollAccumulator = 0;
-    const AUTO_SCROLL_SPEED_PX_PER_SEC = 42;
+    const AUTO_SCROLL_SPEED_PX_PER_SEC = 250;
 
     function updateAutoScrollButtonIcons(active) {
       const iconOn = document.getElementById("autoscroll-icon-on");
@@ -2311,7 +2432,6 @@ function getOrCreateSheet(ss, name, headers) {
       }
     };
 
-    // Hentikan sementara secara halus jika tamu menyentuh layar, menggulir manual, atau mengisi formulir RSVP
     ["wheel", "touchstart"].forEach((evtName) => {
       window.addEventListener(
         evtName,
@@ -2420,7 +2540,7 @@ function getOrCreateSheet(ss, name, headers) {
       const title = encodeURIComponent(`Resepsi Pernikahan ${coupleProfile.brideShort} & ${coupleProfile.groomShort}`);
       const details = encodeURIComponent(`Undangan Resepsi Pernikahan ${coupleProfile.brideFull} & ${coupleProfile.groomFull}.\nDress Code: Formal Attire (White, Cream & Gold).`);
       const location = encodeURIComponent("Hotel Grandhika Iskandarsyah, Jl. Iskandarsyah Raya No. 65, Melawai, Kebayoran Baru, Jakarta Selatan 12160");
-      const dates = "20270130T120000Z/20270130T140000Z"; // 19:00 - 21:00 WIB (UTC+7)
+      const dates = "20270130T120000Z/20270130T140000Z";
       window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`, "_blank", "noopener,noreferrer");
     };
 
@@ -2469,9 +2589,8 @@ function getOrCreateSheet(ss, name, headers) {
     };
 
     // =========================================================================
-    // 9. GALERI EDITORIAL MONOKROM & LIGHTBOX PRATINJAU FOTO
+    // 9. GALERI EDITORIAL NOIR & LIGHTBOX PRATINJAU FOTO
     // =========================================================================
-    let currentToneClass = "photo-tone-noir";
     let currentLightboxIndex = 0;
     const lightboxCaptions = [
       "Save The Date • Potret Editorial Pembuka",
@@ -2479,37 +2598,21 @@ function getOrCreateSheet(ss, name, headers) {
       "Chapter II • Saling Menguatkan & Menemani"
     ];
 
-    window.setPhotoMonochromeTone = function (toneKey) {
-      const toneMap = {
-        noir: "photo-tone-noir",
-        silver: "photo-tone-silver",
-        warm: "photo-tone-warm",
-        color: "photo-tone-color"
-      };
-      currentToneClass = toneMap[toneKey] || "photo-tone-noir";
-
+    function initEditorialPhotos() {
       [0, 1, 2].forEach((idx) => {
-        const img = document.getElementById(`editorial-photo-${idx}`);
-        if (img) {
-          img.classList.remove("photo-tone-noir", "photo-tone-silver", "photo-tone-warm", "photo-tone-color");
-          img.classList.add(currentToneClass);
-        }
+        const imgEl = document.getElementById(`editorial-photo-${idx}`);
+        if (!imgEl || typeof window.loadResilientCoupleImage !== "function") return;
+        window.loadResilientCoupleImage(
+          idx,
+          (_loadedImg, resolvedUrl) => {
+            imgEl.src = resolvedUrl;
+          },
+          () => {
+            window.handleEditorialPhotoError(imgEl, idx);
+          }
+        );
       });
-
-      const lbImg = document.getElementById("lightbox-preview-img");
-      if (lbImg) {
-        lbImg.classList.remove("photo-tone-noir", "photo-tone-silver", "photo-tone-warm", "photo-tone-color");
-        lbImg.classList.add(currentToneClass);
-      }
-
-      document.querySelectorAll("[data-tone-btn]").forEach((btn) => {
-        if (btn.dataset.toneBtn === toneKey) {
-          btn.className = "px-3.5 py-1.5 rounded-full bg-[#2C2C2C] text-gold-300 font-medium shadow-xs transition cursor-pointer";
-        } else {
-          btn.className = "px-3.5 py-1.5 rounded-full text-[#2C2C2C]/80 hover:bg-white transition cursor-pointer";
-        }
-      });
-    };
+    }
 
     window.openPhotoLightbox = function (index) {
       currentLightboxIndex = (index + 3) % 3;
@@ -2520,8 +2623,6 @@ function getOrCreateSheet(ss, name, headers) {
 
       if (lbImg && sourceImg) {
         lbImg.src = sourceImg.currentSrc || sourceImg.src;
-        lbImg.classList.remove("photo-tone-noir", "photo-tone-silver", "photo-tone-warm", "photo-tone-color");
-        lbImg.classList.add(currentToneClass);
       }
       if (captionEl) captionEl.textContent = lightboxCaptions[currentLightboxIndex] || "Potret Mempelai";
       if (modal) modal.classList.remove("hidden");
@@ -2901,12 +3002,16 @@ function getOrCreateSheet(ss, name, headers) {
         safeStorageSet("wedding_couple_profile", JSON.stringify(coupleProfile));
         applyCoupleProfileToUI();
         postToGoogleSheets({ action: "save_couple", data: coupleProfile });
-        showToast("Perubahan nama mempelai berhasil disimpan & diperbarui!", "success");
+        showToast("Nama mempelai tersimpan! Klik 'Unduh index.html Terbaru (GitHub)' untuk memperbarui file GitHub.", "success");
       });
     }
 
     // Kompresor Foto Studio Siap GitHub
-    const compressedPhotoDataUrls = [null, null, null];
+    const compressedPhotoDataUrls = [
+      (embeddedConfig.embeddedPhotos && embeddedConfig.embeddedPhotos[0]) || null,
+      (embeddedConfig.embeddedPhotos && embeddedConfig.embeddedPhotos[1]) || null,
+      (embeddedConfig.embeddedPhotos && embeddedConfig.embeddedPhotos[2]) || null
+    ];
 
     window.previewLocalCouplePhoto = function (index, inputEl) {
       const file = inputEl.files && inputEl.files[0];
@@ -2915,7 +3020,7 @@ function getOrCreateSheet(ss, name, headers) {
       reader.onload = function (ev) {
         const img = new Image();
         img.onload = function () {
-          const maxW = 1080;
+          const maxW = 900;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
@@ -2925,7 +3030,7 @@ function getOrCreateSheet(ss, name, headers) {
             ctx.filter = "grayscale(100%) contrast(1.1)";
           }
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
           compressedPhotoDataUrls[index] = dataUrl;
 
           const targetImg = document.getElementById(`editorial-photo-${index}`);
@@ -2936,7 +3041,7 @@ function getOrCreateSheet(ss, name, headers) {
             dlBtn.disabled = false;
             dlBtn.className = "py-1.5 px-2 rounded-lg btn-gold text-white text-[10px] font-medium transition cursor-pointer";
           }
-          showToast(`Foto ${index + 1} siap diunduh sebagai foto-${index + 1}.jpg`, "success");
+          showToast(`Foto ${index + 1} siap! Klik 'Unduh foto-${index + 1}.jpg' atau 'Unduh index.html Terbaru'.`, "success");
         };
         img.src = ev.target.result;
       };
@@ -2955,7 +3060,107 @@ function getOrCreateSheet(ss, name, headers) {
     };
 
     window.downloadConfiguredHtml = function () {
+      // Pastikan input form edit mempelai yang sedang diketik juga ikut tersimpan
+      const bShort = document.getElementById("edit-bride-short")?.value.trim();
+      const bFull = document.getElementById("edit-bride-full")?.value.trim();
+      const bParents = document.getElementById("edit-bride-parents")?.value.trim();
+      const gShort = document.getElementById("edit-groom-short")?.value.trim();
+      const gFull = document.getElementById("edit-groom-full")?.value.trim();
+      const gParents = document.getElementById("edit-groom-parents")?.value.trim();
+
+      if (bShort) coupleProfile.brideShort = bShort;
+      if (bFull) coupleProfile.brideFull = bFull;
+      if (bParents) coupleProfile.brideParents = bParents;
+      if (gShort) coupleProfile.groomShort = gShort;
+      if (gFull) coupleProfile.groomFull = gFull;
+      if (gParents) coupleProfile.groomParents = gParents;
+
+      safeStorageSet("wedding_couple_profile", JSON.stringify(coupleProfile));
+      applyCoupleProfileToUI();
+
+      // Siapkan daftar tamu bersih (tanpa kunci perangkat sesi admin)
+      const cleanGuests = {};
+      Object.entries(guestRegistry).forEach(([tok, g]) => {
+        cleanGuests[tok] = {
+          token: g.token,
+          pin: g.pin,
+          name: g.name,
+          category: g.category || "Undangan Privat",
+          claimedDeviceId: null
+        };
+      });
+
       const docClone = document.documentElement.cloneNode(true);
+
+      // 1. Tanamkan JSON konfigurasi terbaru ke dalam <script id="embedded-wedding-config">
+      const configScript = docClone.querySelector("#embedded-wedding-config");
+      if (configScript) {
+        configScript.textContent = JSON.stringify(
+          {
+            coupleProfile,
+            googleSheetWebhookUrl,
+            guestRegistry: cleanGuests,
+            embeddedPhotos: compressedPhotoDataUrls
+          },
+          null,
+          2
+        );
+      }
+
+      // 2. Pastikan tampilan awal yang tersimpan adalah Gerbang Tamu bersih (Modal Admin TERTUTUP)
+      const gateEl = docClone.querySelector("#gate-screen");
+      const blockedEl = docClone.querySelector("#blocked-screen");
+      const invEl = docClone.querySelector("#invitation-screen");
+      const demoModalEl = docClone.querySelector("#demo-modal");
+      const authModalEl = docClone.querySelector("#admin-auth-modal");
+      const lightboxEl = docClone.querySelector("#photo-lightbox-modal");
+      const adminBtnEl = docClone.querySelector("#admin-floating-btn");
+      const toastContainerEl = docClone.querySelector("#toast-container");
+
+      if (gateEl) gateEl.classList.remove("hidden");
+      if (blockedEl) blockedEl.classList.add("hidden");
+      if (invEl) invEl.classList.add("hidden");
+      if (demoModalEl) demoModalEl.classList.add("hidden");
+      if (authModalEl) authModalEl.classList.add("hidden");
+      if (lightboxEl) lightboxEl.classList.add("hidden");
+      if (toastContainerEl) toastContainerEl.innerHTML = "";
+      if (adminBtnEl) {
+        adminBtnEl.classList.add("hidden");
+        adminBtnEl.classList.remove("flex");
+      }
+
+      // 3. Perbarui teks nama mempelai langsung di DOM kloningan
+      docClone.querySelectorAll("[data-bride-short]").forEach((el) => {
+        el.textContent = coupleProfile.brideShort;
+      });
+      docClone.querySelectorAll("[data-groom-short]").forEach((el) => {
+        el.textContent = coupleProfile.groomShort;
+      });
+      const cBrideInit = docClone.querySelector("#bride-initial");
+      const cBrideFull = docClone.querySelector("#bride-full-display");
+      const cBrideParents = docClone.querySelector("#bride-parents-display");
+      const cGroomInit = docClone.querySelector("#groom-initial");
+      const cGroomFull = docClone.querySelector("#groom-full-display");
+      const cGroomParents = docClone.querySelector("#groom-parents-display");
+      const cTitle = docClone.querySelector("title");
+
+      if (cBrideInit) cBrideInit.textContent = (coupleProfile.brideShort || "N").charAt(0).toUpperCase();
+      if (cBrideFull) cBrideFull.textContent = coupleProfile.brideFull;
+      if (cBrideParents) cBrideParents.textContent = coupleProfile.brideParents;
+      if (cGroomInit) cGroomInit.textContent = (coupleProfile.groomShort || "I").charAt(0).toUpperCase();
+      if (cGroomFull) cGroomFull.textContent = coupleProfile.groomFull;
+      if (cGroomParents) cGroomParents.textContent = coupleProfile.groomParents;
+      if (cTitle) cTitle.textContent = `Undangan Pernikahan Privat — ${coupleProfile.brideShort} & ${coupleProfile.groomShort}`;
+
+      // 4. Reset img editorial ke path standar (fallback embeddedPhotos akan otomatis dipakai jika file eksternal belum ada)
+      [0, 1, 2].forEach((idx) => {
+        const imgEl = docClone.querySelector(`#editorial-photo-${idx}`);
+        if (imgEl) {
+          imgEl.setAttribute("src", `./foto-${idx + 1}.jpg`);
+          imgEl.removeAttribute("data-retrying");
+        }
+      });
+
       const htmlString = "<!DOCTYPE html>\n" + docClone.outerHTML;
       const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -2966,7 +3171,7 @@ function getOrCreateSheet(ss, name, headers) {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("File index.html terbaru siap unggah ke GitHub berhasil diunduh!", "success");
+      showToast("File index.html terbaru (bersih & membawa nama/foto/tamu terbaru) berhasil diunduh!", "success");
     };
 
     // =========================================================================
@@ -3076,7 +3281,9 @@ function getOrCreateSheet(ss, name, headers) {
     // =========================================================================
     // 12. INISIALISASI SAAT HALAMAN SELESAI DIMUAT
     // =========================================================================
+    ensureCleanInitialModals();
     applyCoupleProfileToUI();
+    initEditorialPhotos();
     renderWishes();
     updateCountdown();
     setInterval(updateCountdown, 1000);
