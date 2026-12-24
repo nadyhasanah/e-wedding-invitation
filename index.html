@@ -2,7 +2,7 @@
 <html lang="id" class="scroll-smooth"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Undangan Pernikahan Privat — Nadya &amp; Iqbal</title>
+  <title>Undangan Pernikahan — Nadya &amp; Iqbal</title>
 
   <!-- Konfigurasi Tertanam (Diperbarui Otomatis Saat Unduh index.html dari Panel Admin) -->
   <script type="text/javascript" id="www-widgetapi-script" src="https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js" async=""></script><script id="embedded-wedding-config" type="application/json">{
@@ -605,11 +605,11 @@
       </span>
 
       <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#2C2C2C] mb-3">
-        Akses Ditolak — Undangan Bersifat Rahasia
+        Akses Ditolak — Undangan Tidak Bisa Di Forward
       </h2>
 
       <p class="font-lora text-sm text-[#2C2C2C]/85 leading-relaxed mb-6">
-        <strong class="font-medium text-[#2C2C2C]">Akses Ditolak — Undangan Bersifat Rahasia &amp; Tidak Dapat Diteruskan (Forwarded).</strong> Tautan ini telah terkunci pada perangkat penerima asli.
+        <strong class="font-medium text-[#2C2C2C]">Akses Ditolak — Undangan Tidak Bisa Di Forward &amp; Tidak Dapat Diteruskan (Forwarded).</strong> Tautan ini telah terkunci pada perangkat penerima asli.
       </p>
 
       <div class="bg-cream-50 rounded-2xl border border-[#D4AF37]/35 p-4 mb-6 text-left space-y-2 text-xs font-lora">
@@ -2468,7 +2468,7 @@ function getOrCreateSheet(ss, name, headers) {
     let autoScrollRafId = null;
     let autoScrollLastTs = null;
     let autoScrollAccumulator = 0;
-    const AUTO_SCROLL_SPEED_PX_PER_SEC = 250;
+    const AUTO_SCROLL_SPEED_PX_PER_SEC = 180;
 
     function updateAutoScrollButtonIcons(active) {
       const iconOn = document.getElementById("autoscroll-icon-on");
@@ -2954,7 +2954,7 @@ function getOrCreateSheet(ss, name, headers) {
       if (!guest) return;
       const link = buildGuestInviteUrl(guest);
       const text = encodeURIComponent(
-        `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth. *${guest.name}*,\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Resepsi Pernikahan *${coupleProfile.brideShort} & ${coupleProfile.groomShort}* pada Sabtu, 30 Januari 2027.\n\nSilakan buka undangan digital pribadi Anda melalui tautan berikut (bersifat rahasia & terkunci pada 1 perangkat):\n${link}\n\nKode Undangan: *${guest.token}*\nPIN Keamanan: *${guest.pin}*\n\nMerupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.`
+        `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth. *${guest.name}*,\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Resepsi Pernikahan *${coupleProfile.brideShort} & ${coupleProfile.groomShort}* pada Sabtu, 30 Januari 2027.\n\nSilakan buka undangan digital Anda melalui tautan berikut :\n${link}\n\nKode Undangan: *${guest.token}*\nPIN Keamanan: *${guest.pin}*\n\nMerupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.`
       );
       window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
     };
