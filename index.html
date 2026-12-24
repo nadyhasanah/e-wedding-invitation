@@ -3198,7 +3198,7 @@ function getOrCreateSheet(ss, name, headers) {
       if (!guest) return;
       const link = buildGuestInviteUrl(guest);
       const text = encodeURIComponent(
-        `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth. *${guest.name}*,\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Resepsi Pernikahan *${coupleProfile.brideShort} & ${coupleProfile.groomShort}* pada Sabtu, 30 Januari 2027.\n\nSilakan buka undangan digital pribadi Anda melalui tautan berikut (bersifat rahasia & terkunci pada 1 perangkat):\n${link}\n\nKode Undangan: *${guest.token}*\nPIN Keamanan: *${guest.pin}*\n\nMerupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.`
+        `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth. *${guest.name}*,\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Resepsi Pernikahan *${coupleProfile.brideShort} & ${coupleProfile.groomShort}* pada Sabtu, 30 Januari 2027.\n\nSilakan buka undangan digital Anda melalui tautan berikut :\n${link}\n\nKode Undangan: *${guest.token}*\nPIN Keamanan: *${guest.pin}*\n\nMerupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.`
       );
       window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
     };
