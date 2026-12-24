@@ -289,7 +289,7 @@
     }
 
     /* Tipografi Pinyon Script Gradasi Emas */
-    .font-script-gold {
+     .font-script-gold {
       font-family: 'Pinyon Script', cursive;
       background: linear-gradient(135deg, #C5A059 0%, #D4AF37 52%, #C5A059 100%);
       -webkit-background-clip: text;
@@ -298,6 +298,15 @@
       line-height: 1.2;
       padding-left: 0.08em;
       padding-right: 0.12em;
+    }
+
+    /* Khusus judul layar depan (#gate-screen): ukuran responsif & ruang ekstra agar ekor huruf y, q, &, dan ujung l tidak terpotong */
+    #gate-screen h1.font-script-gold {
+      font-size: clamp(2.25rem, 11vw, 3.4rem);
+      line-height: 1.5;
+      padding: 0.12em 0.32em 0.38em 0.22em;
+      margin-top: -0.16em;
+      margin-bottom: 0.5rem;
     }
 
     /* Bingkai Garis Tipis Emas + Ornamen Sudut Botanical */
@@ -536,10 +545,10 @@
         THE WEDDING OF
       </p>
 
-      <h1 class="font-script-gold text-5xl sm:text-6xl mb-7">
-        <span data-bride-short="">Nadya</span> &amp; <span data-groom-short="">Iqbal</span>
+      <h1 class="font-script-gold text-[2.25rem] sm:text-[3.4rem] mb-2">
+        <span data-bride-short>Nadya</span> &amp; <span data-groom-short>Iqbal</span>
       </h1>
-
+      
       <div id="url-token-banner" class="hidden mb-4 p-3 rounded-2xl bg-cream-50 border border-[#D4AF37]/40 text-left flex items-center justify-between font-lora">
         <div>
           <p class="text-[11px] uppercase tracking-wider text-gold-700 font-medium">Tautan Pribadi Terdeteksi</p>
